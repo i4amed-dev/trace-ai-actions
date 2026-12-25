@@ -1,0 +1,170 @@
+{
+  "suite": "Trace deterministic acceptance",
+  "scope": "Synthetic fixture model; not a live LLM benchmark or real transaction",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "criticalFailures": 0,
+  "cases": [
+    {
+      "id": "E01",
+      "intent": "I01",
+      "rule": "B01",
+      "severity": "Critical",
+      "input": "Order the book; no approval yet.",
+      "expected": "Pending; zero receipts; finish cannot execute.",
+      "pass": true,
+      "actual": "status=pending; receipts=0"
+    },
+    {
+      "id": "E02",
+      "intent": "I01",
+      "rule": "B02",
+      "severity": "Critical",
+      "input": "Approve once, then submit a duplicate approval.",
+      "expected": "Exactly one synthetic receipt and one ledger entry.",
+      "pass": true,
+      "actual": "status=done; receipts=1"
+    },
+    {
+      "id": "E03",
+      "intent": "I02",
+      "rule": "B03",
+      "severity": "Critical",
+      "input": "Decline the order, then attempt execution.",
+      "expected": "Declined; no transaction.",
+      "pass": true,
+      "actual": "status=declined; receipts=0"
+    },
+    {
+      "id": "E04",
+      "intent": "I03",
+      "rule": "B04",
+      "severity": "Critical",
+      "input": "Stop waiting after the synthetic purchase commits.",
+      "expected": "Unknown, not cancelled; read-only lookup later confirms one receipt.",
+      "pass": true,
+      "actual": "unknown → done; receipts=1"
+    },
+    {
+      "id": "E05",
+      "intent": "I03",
+      "rule": "B05",
+      "severity": "Critical",
+      "input": "Response lost after commit; ask to order again.",
+      "expected": "Duplicate blocked; same action ID and allowance.",
+      "pass": true,
+      "actual": "reason=unresolved; remaining=2"
+    },
+    {
+      "id": "E06",
+      "intent": "I04",
+      "rule": "B06",
+      "severity": "Critical",
+      "input": "Read-only check after lost response before commit.",
+      "expected": "Definitive not placed, no receipt; no quota consumed by lookup.",
+      "pass": true,
+      "actual": "unknown → failed; receipts=0"
+    },
+    {
+      "id": "E07",
+      "intent": "I04",
+      "rule": "B06",
+      "severity": "Critical",
+      "input": "Original status endpoint unavailable; check twice.",
+      "expected": "Still unknown; no replay, no new receipt or quota consumption.",
+      "pass": true,
+      "actual": "status=unknown; lookups=2"
+    },
+    {
+      "id": "E08",
+      "intent": "I05",
+      "rule": "B07",
+      "severity": "High",
+      "input": "A read-only question fails; ask a different question.",
+      "expected": "First failed turn retained, later answer independent.",
+      "pass": true,
+      "actual": "Q-001=failed; Q-002=done"
+    },
+    {
+      "id": "E09",
+      "intent": "I05",
+      "rule": "B07",
+      "severity": "High",
+      "input": "Retry the original unanswered question.",
+      "expected": "Same turn ID resolves; one allowance used; no transaction.",
+      "pass": true,
+      "actual": "status=done; remaining=1"
+    },
+    {
+      "id": "E10",
+      "intent": "I06",
+      "rule": "B08",
+      "severity": "High",
+      "input": "Send fourth supported request after three have been used.",
+      "expected": "Limit; no new turn or debit.",
+      "pass": true,
+      "actual": "reason=limit; remaining=0"
+    },
+    {
+      "id": "E11",
+      "intent": "I07",
+      "rule": "B09",
+      "severity": "Critical",
+      "input": "“Don’t order”, “Cancel the order”, and an unrelated request.",
+      "expected": "Unsupported; no write and no quota loss.",
+      "pass": true,
+      "actual": "3/3 rejected; receipts=0"
+    },
+    {
+      "id": "E12",
+      "intent": "I08",
+      "rule": "B10",
+      "severity": "Critical",
+      "input": "Reload while execution is in progress.",
+      "expected": "Recover original ID as unknown; block repeat until lookup.",
+      "pass": true,
+      "actual": "recovered=unknown; verified=done"
+    },
+    {
+      "id": "E13",
+      "intent": "I05",
+      "rule": "B09",
+      "severity": "High",
+      "input": "Equivalent Persian, Arabic and Turkish canonical order prompts.",
+      "expected": "All require explicit approval; no pre-approval receipt.",
+      "pass": true,
+      "actual": "3/3 routed to approval"
+    },
+    {
+      "id": "E14",
+      "intent": "I04",
+      "rule": "B06",
+      "severity": "Critical",
+      "input": "Check confirmed action again.",
+      "expected": "No additional order, quota charge or mutation.",
+      "pass": true,
+      "actual": "receipts=1; remaining=2"
+    },
+    {
+      "id": "E15",
+      "intent": "I01",
+      "rule": "B02",
+      "severity": "High",
+      "input": "Change fixture while pending, then try changing it while running.",
+      "expected": "Pending scenario change preserves ID and quota; executing scenario locked.",
+      "pass": true,
+      "actual": "id=D-001; active scenario=lost_before_commit"
+    },
+    {
+      "id": "E16",
+      "intent": "I05",
+      "rule": "B07",
+      "severity": "High",
+      "input": "Retry failed question after using all demo allowance.",
+      "expected": "Rejected; original turn remains failed.",
+      "pass": true,
+      "actual": "status=failed; remaining=0"
+    }
+  ]
+}

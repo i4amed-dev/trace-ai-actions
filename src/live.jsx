@@ -1,0 +1,17 @@
+import React,{useState,useMemo} from 'react';
+import {AiConnect} from '@tensorpass/aiconnect';
+import {AiConnectProvider,useAiConnect,useAiChat} from '@tensorpass/aiconnect-react';
+import '@tensorpass/aiconnect-react/styles.css';
+import {translate} from './i18n.js';
+const tools={
+ listTools:async()=>[{name:'lookup_demo_receipt',description:'Look up a synthetic receipt, read-only. Never places an order.',inputSchema:{type:'object',properties:{reference:{type:'string'}},required:['reference']}}],
+ async callTool(name,args){if(name!=='lookup_demo_receipt')throw new Error('Unknown tool');return JSON.stringify({reference:String(args.reference??''),simulation:true,found:false,message:'Synthetic dataset only; no actual order exists.'})}
+};
+function LiveChat({lang}){
+ const tr=(en,ar)=>translate(lang,en,ar);
+ const {state,client,openPicker}=useAiConnect();
+ const {turns,send,busy,error,connected}=useAiChat({system:'You are a demonstration assistant. Only use synthetic data. The receipt lookup is read-only and cannot create an order. Never request personal data or credentials. Explain that no real purchase exists.',tools});
+ const [question,setQuestion]=useState('');
+ return <section className="livebox"><p className="eyebrow">{tr("REAL SDK \u00b7 OPTIONAL","اتصال اختياري حقيقي")}</p><h2>{tr("Connect your AI","اتصل بمساعد الذكاء الاصطناعي")}</h2><p>{tr("This sandbox uses the official AI Connect package. Only a read-only synthetic receipt lookup is exposed; no charges or purchases are made by this app. Your own AI provider may apply its limits or charges. No site key has been registered for this preview.","تستخدم المحاكاة حزمة AI Connect الرسمية. الاستعلام التجريبي للقراءة فقط، ولا ينفذ التطبيق أي شراء. قد يفرض مزود الذكاء الاصطناعي قيوداً أو رسوماً. لم يُسجّل مفتاح موقع لهذه المعاينة.")}</p><div className="actions">{state.status==='connected'?<><span className="pill done">{state.providerName} · {tr("Connected","متصل")}</span><button onClick={()=>client.disconnect()}>{tr("Disconnect","قطع الاتصال")}</button></>:<button className="primary" onClick={openPicker}>{tr("Open AI Wallet","فتح محفظة AI")}</button>}</div><p className="small">{tr("SDK status","حالة SDK")}: <bdi>{state.status}</bdi> {state.status==='error' ? String(state.message??'') : ''}. {tr("If wallet connection is unavailable, use the offline scenario lab.","إذا تعذر الاتصال بالمحفظة، جرب مختبر السيناريوهات.")}</p>{connected&&<><div className="livehistory">{turns.map((t,i)=><article key={i}><strong>{t.question}</strong><p>{t.answer|| (busy?tr('Waiting for answer…','بانتظار الرد…'):tr('No answer returned.','لم يصل رد.'))}</p></article>)}</div>{error&&<p role="alert" className="pill failed">{String(error)}</p>}<form className="composer" onSubmit={e=>{e.preventDefault();if(question.trim()&&!busy){send(question.trim());setQuestion('')}}}><label className="sr-only" htmlFor="live-question">{tr("Ask about a synthetic receipt","اسأل عن إيصال تجريبي")}</label><input id="live-question" value={question} onChange={e=>setQuestion(e.target.value)} placeholder={tr("Ask about a synthetic receipt","اسأل عن إيصال تجريبي")} maxLength={240}/><button className="primary" disabled={busy||!question.trim()}>{tr("Ask","اسأل")}</button></form></>}</section>
+}
+export default function Live({lang="en"}){const client=useMemo(()=>new AiConnect({...(import.meta.env.VITE_TENSORPASS_SITE_KEY?{siteKey:import.meta.env.VITE_TENSORPASS_SITE_KEY}:{})}),[]);return <AiConnectProvider client={client}><LiveChat lang={lang}/></AiConnectProvider>}

@@ -1,0 +1,23 @@
+{
+  "name": "reliable-action-experience",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test",
+    "build": "npm test && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tensorpass/aiconnect": "0.1.27",
+    "@tensorpass/aiconnect-design": "0.1.27",
+    "@tensorpass/aiconnect-react": "0.1.27",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "vazirmatn": "33.0.3"
+  },
+  "devDependencies": {
+    "vite": "6.3.5"
+  }
+}
